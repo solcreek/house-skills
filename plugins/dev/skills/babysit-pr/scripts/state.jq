@@ -56,6 +56,26 @@ def mine: nodes($comments; .data.repository.pullRequest.comments) | map(select(b
 def handled: [mine[].body | scan("<!-- babysit-pr:handled ([^>]*)-->") | .[0] | splits("\\s+") | select(length > 0)];
 def reviewed_sha: [mine | sort_by(.createdAt)[].body | scan("<!-- babysit-pr:reviewed ([0-9a-f]{7,40}) -->") | .[0]] | last;
 
+# The description is its author's text only until someone else edits it, and
+# anyone who can write to the repository can. An edit names its editor and
+# nothing to judge them by, so the description is read only when every edit
+# was made by the PR's author, whom `refusal` has already found inside, or by
+# the token's own account, and the list of edits is whole. Otherwise it is a
+# withheld link like any outside text. The bound is far above a description
+# written for a reader; GitHub accepts 65,536 characters.
+def description_bound: 20000;
+def description:
+  (pr.body // "" | clean) as $text
+  | (pr.userContentEdits // {totalCount: 0, nodes: []}) as $edits
+  | [$edits.nodes[] | .editor.login? // null] as $editors
+  | [$editors[] | select(. == null or (. != pr.author.login and . != viewer))] as $others
+  | if ($text | gsub("\\s"; "")) == "" then {text: null, withheld: []}
+    elif $edits.totalCount != ($editors | length) or ($others | length) > 0 then
+      {text: null, withheld: [{kind: "description", url: pr.url, author: ($others | map(select(. != null)) | first // null)}]}
+    elif ($text | length) > description_bound then
+      {text: ($text[0:description_bound] + "\n[... description cut at \(description_bound) characters ...]"), withheld: []}
+    else {text: $text, withheld: []} end;
+
 def refusal:
   if pr == null then "the pull request was not found or the token cannot read it"
   elif in_company and (repo.owner.viewerIsAMember | not) then
@@ -215,8 +235,10 @@ else
   | checks as $ck
   | copilot_state as $cp
   | alerts as $al
+  | description as $ds
   | {pr: pr.number, url: pr.url, state: pr.state, draft: pr.isDraft,
      head: pr.headRefOid, branch: pr.headRefName, base: pr.baseRefName,
+     description: $ds.text,
      mergeable: pr.mergeable, merge_state: pr.mergeStateStatus,
      viewer: viewer, reviewed_sha: reviewed_sha,
      checks: $ck,
@@ -227,7 +249,7 @@ else
      comments: ($cm.todo | map(item)),
      alerts: $al,
      awaiting: $th.awaiting,
-     withheld: ($th.withheld + $rv.withheld + $cm.withheld),
+     withheld: ($ds.withheld + $th.withheld + $rv.withheld + $cm.withheld),
      ignored_bot_items: ($rv.ignored + $cm.ignored)}
   | .settled = ((.checks.pending | length) == 0 and .copilot.pending == 0 and .mergeable != "UNKNOWN")
   # The open alerts describe the head only once code scanning has analysed it
