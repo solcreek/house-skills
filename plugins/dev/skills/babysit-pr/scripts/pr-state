@@ -42,6 +42,7 @@ read_head() {
       pullRequest(number: \$number) {
         number url state isDraft isCrossRepository headRefName baseRefName headRefOid
         mergeable mergeStateStatus $who
+        body userContentEdits(first: 100) { totalCount nodes { editor { __typename login } } }
         labels(first: 100) { nodes { name } }
         reviewRequests(first: 100) { nodes { requestedReviewer {
           __typename ... on Bot { login } ... on User { login } ... on Team { slug } } } }
