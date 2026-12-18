@@ -110,8 +110,9 @@ once, then stop.
    Cargo.toml, note the narrowest build, lint and test commands; and the
    commit style from `git log --oneline -20`.
 5. If `BABYSIT_ORGS` is empty, say once that only your own comments and review
-   bots are trusted until the user sets it under `env` in
-   `~/.claude/settings.json`, and continue.
+   bots are trusted until the user sets it in their environment (under `env`
+   in `~/.claude/settings.json` for Claude Code, in the shell profile for
+   other runtimes), and continue.
 6. **First Copilot review.** If `copilot.first_request` (Copilot has not been
    asked, and no ruleset on the base branch asks it by itself), run
    `${CLAUDE_SKILL_DIR}/scripts/request-copilot <owner/repo> <number>` now so it reviews alongside the first cycle; it
