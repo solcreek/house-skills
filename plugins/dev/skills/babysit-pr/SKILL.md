@@ -157,7 +157,10 @@ then push **once**.
    moderate findings remain" over "0 open findings", or a headline naming
    issues no item names), run `${CLAUDE_SKILL_DIR}/scripts/copilot-candidates <owner/repo> <branch> <the
    review's commit>`: the locations Copilot weighed, from its run log, each
-   one triaged per [references/triage.md](references/triage.md). `alerts` are the PR's open code-scanning alerts; triage them only
+   one triaged per [references/triage.md](references/triage.md). Exit 3 (no
+   completed Copilot run for that commit, or its log has expired) → the
+   claimed findings cannot be located: say so in the summary and carry on.
+   `alerts` are the PR's open code-scanning alerts; triage them only
    when `alerts_current` is true (code scanning has analysed this head and no
    check is running). Until then they may describe the previous push, where a
    fix you just made still looks unfixed. `alerts: null` means they could not
