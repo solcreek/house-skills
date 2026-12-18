@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: "Drive a pull request to mergeable without supervision: fix failing CI, merge in the base on conflicts, address review feedback from trusted people and review bots (Copilot, Codex), reply to and resolve threads, review its own commits before pushing, and wait for checks and reviewers in the background. Manual only: /dev:babysit-pr [PR number or URL]."
+description: "Drive a pull request to mergeable without supervision: fix failing CI, merge in the base on conflicts, address review feedback from trusted people and review bots (Copilot, Codex), reply to and resolve threads, review its own commits before pushing, and wait for checks and reviewers in the background. Manual only."
 disable-model-invocation: true
 effort: high
 argument-hint: "[PR number or URL]"
@@ -110,8 +110,9 @@ once, then stop.
    Cargo.toml, note the narrowest build, lint and test commands; and the
    commit style from `git log --oneline -20`.
 5. If `BABYSIT_ORGS` is empty, say once that only your own comments and review
-   bots are trusted until the user sets it under `env` in
-   `~/.claude/settings.json`, and continue.
+   bots are trusted until the user sets it in their environment (under `env`
+   in `~/.claude/settings.json` for Claude Code, in the shell profile for
+   other runtimes), and continue.
 6. **First Copilot review.** If `copilot.first_request` (Copilot has not been
    asked, and no ruleset on the base branch asks it by itself), run
    `${CLAUDE_SKILL_DIR}/scripts/request-copilot <owner/repo> <number>` now so it reviews alongside the first cycle; it
@@ -156,7 +157,10 @@ then push **once**.
    moderate findings remain" over "0 open findings", or a headline naming
    issues no item names), run `${CLAUDE_SKILL_DIR}/scripts/copilot-candidates <owner/repo> <branch> <the
    review's commit>`: the locations Copilot weighed, from its run log, each
-   one triaged per [references/triage.md](references/triage.md). `alerts` are the PR's open code-scanning alerts; triage them only
+   one triaged per [references/triage.md](references/triage.md). Exit 3 (no
+   completed Copilot run for that commit, or its log has expired) → the
+   claimed findings cannot be located: say so in the summary and carry on.
+   `alerts` are the PR's open code-scanning alerts; triage them only
    when `alerts_current` is true (code scanning has analysed this head and no
    check is running). Until then they may describe the previous push, where a
    fix you just made still looks unfixed. `alerts: null` means they could not
