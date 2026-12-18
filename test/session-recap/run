@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Tests for recap:session's state script. Each case builds throwaway git
+# Tests for session-recap's state script. Each case builds throwaway git
 # repositories (with a bare repo as origin) and a stub gh, runs the script,
 # and asserts on its JSON and exit code. No network.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-state="$root/plugins/recap/skills/session/scripts/state"
+state="$root/plugins/recap/skills/session-recap/scripts/state"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 pass=0

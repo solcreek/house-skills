@@ -17,7 +17,7 @@ import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs, styleText } from "node:util";
 
-// Conventions: ../audit/references/conventions.md in the cli plugin.
+// Conventions: ../cli-audit/references/conventions.md in the cli plugin.
 const NAME = "tool";
 const VERSION = "0.1.0";
 const SUMMARY = "one line on what it is for";

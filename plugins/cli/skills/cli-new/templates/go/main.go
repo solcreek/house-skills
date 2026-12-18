@@ -1,6 +1,6 @@
 // Command tool: one line on what it is for.
 //
-// Conventions: ../audit/references/conventions.md in the cli plugin.
+// Conventions: ../cli-audit/references/conventions.md in the cli plugin.
 package main
 
 import (

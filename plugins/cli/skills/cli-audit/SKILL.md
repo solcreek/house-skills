@@ -1,5 +1,5 @@
 ---
-name: audit
+name: cli-audit
 description: "Audit a command-line tool's quality for people and for AI agents: whether --help and unknown flags are safe to pass, stdout/stderr and exit codes, --json output, hangs and prompts without a terminal, colour and NO_COLOR, input hardening, help quality, naming consistency, config, startup time. Probes the tool black-box, reads its argument handling, and reports findings by severity with evidence and the smallest fix. Use when asked to review, audit, check or improve a CLI, a bin/ script, or a tool agents call, or before releasing one."
 argument-hint: "[command or path] [focus]"
 allowed-tools:
@@ -17,6 +17,9 @@ impression. For our own tools, also check [the conventions](references/conventio
 Run one script per Bash call with its path and arguments written out: no
 shell variables, `$(…)`, loops or `;`/`&&` chains. A worktree-isolated
 session refuses a command it cannot prove stays inside the worktree.
+
+Where `${CLAUDE_SKILL_DIR}` is not expanded by your runtime, substitute the
+directory holding this `SKILL.md`.
 
 **Running the tool is the risk.** A tool that ignores `--help`, an unknown
 flag or an unknown subcommand performs its action instead, which might push,

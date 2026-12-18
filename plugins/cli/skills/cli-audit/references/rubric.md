@@ -1,6 +1,6 @@
 # CLI rubric
 
-The standard both `cli:audit` and `cli:new` hold a tool to. Each rule has an
+The standard both `cli-audit` and `cli-new` hold a tool to. Each rule has an
 id, a tier, and how it is checked: a `probe` check id, **read** (the source),
 or **run** (an action, only with the user's consent or when the source shows it
 is read-only and local).

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Tests for cli:audit's probe and run-json. Each case runs one against a
-# fixture tool in test/audit/fixtures and asserts on the JSON and exit code.
+# Tests for cli-audit's probe and run-json. Each case runs one against a
+# fixture tool in test/cli-audit/fixtures and asserts on the JSON and exit code.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-scripts="$root/plugins/cli/skills/audit/scripts"
-fx="$root/test/audit/fixtures"
+scripts="$root/plugins/cli/skills/cli-audit/scripts"
+fx="$root/test/cli-audit/fixtures"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 pass=0

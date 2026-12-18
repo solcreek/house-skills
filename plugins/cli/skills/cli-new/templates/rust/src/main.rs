@@ -1,4 +1,4 @@
-// Conventions: ../audit/references/conventions.md in the cli plugin.
+// Conventions: ../cli-audit/references/conventions.md in the cli plugin.
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 

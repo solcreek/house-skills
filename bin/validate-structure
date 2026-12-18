@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Validate the dual-channel plugin + skills/ symlink layout.
+# Runs under macOS bash 3.2 (no associative arrays, no mapfile).
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+errors=0
+
+err() {
+  echo "ERROR: $1" >&2
+  errors=$((errors + 1))
+}
+
+# 1. skills/ must exist and contain only valid relative symlinks into plugins/.
+if [ ! -d "$root/skills" ]; then
+  err "skills/ directory is missing"
+else
+  while IFS= read -r link; do
+    name="$(basename "$link")"
+    if [ ! -L "$link" ]; then
+      err "skills/$name is not a symlink (create real files under plugins/<plugin>/skills/)"
+    elif [ ! -e "$link" ]; then
+      err "skills/$name is a broken symlink -> $(readlink "$link")"
+    else
+      target="$(readlink "$link")"
+      if ! printf '%s\n' "$target" | grep -Eq '^\.\./plugins/[^/]+/skills/[^/]+$'; then
+        err "skills/$name -> $target (must match ../plugins/<plugin>/skills/<skill>)"
+      elif [ "$(basename "$target")" != "$name" ]; then
+        err "skills/$name -> $target (symlink name must match target directory name)"
+      fi
+    fi
+  done < <(find "$root/skills" -mindepth 1 -maxdepth 1)
+fi
+
+# 2. Validate every plugin manifest and skill directory under plugins/.
+for plugin_dir in "$root"/plugins/*/; do
+  [ -d "$plugin_dir" ] || continue
+  plugin="$(basename "$plugin_dir")"
+  manifest="$plugin_dir/.claude-plugin/plugin.json"
+
+  if [ ! -f "$manifest" ]; then
+    err "plugins/$plugin is missing .claude-plugin/plugin.json"
+  else
+    manifest_name="$(jq -r '.name // empty' "$manifest" 2>/dev/null || true)"
+    if [ "$manifest_name" != "$plugin" ]; then
+      err "plugins/$plugin/.claude-plugin/plugin.json name is '$manifest_name' (expected '$plugin')"
+    fi
+    if jq -e 'has("skills")' "$manifest" >/dev/null 2>&1; then
+      err "plugins/$plugin/.claude-plugin/plugin.json must not declare a 'skills' field"
+    fi
+  fi
+
+  skills_dir="$plugin_dir/skills"
+  if [ ! -d "$skills_dir" ]; then
+    err "plugins/$plugin is missing skills/ directory"
+    continue
+  fi
+
+  while IFS= read -r skill_dir; do
+    skill="$(basename "$skill_dir")"
+    if [ -L "$skill_dir" ]; then
+      err "plugins/$plugin/skills/$skill is a symlink (real files must live in plugins/)"
+      continue
+    elif [ ! -d "$skill_dir" ]; then
+      err "plugins/$plugin/skills/$skill is not a directory"
+      continue
+    fi
+
+    skill_md="$skill_dir/SKILL.md"
+    if [ ! -f "$skill_md" ]; then
+      err "plugins/$plugin/skills/$skill is missing SKILL.md"
+    else
+      fm_name="$(awk '
+        NR == 1 && $0 !~ /^---[[:space:]]*$/ { exit }
+        /^---[[:space:]]*$/ { d++; if (d == 2) exit; next }
+        d == 1 && /^[[:space:]]*name:[[:space:]]*/ {
+          sub(/^[[:space:]]*name:[[:space:]]*/, "")
+          sub(/[[:space:]]+$/, "")
+          if ((substr($0, 1, 1) == "\"" && substr($0, length($0), 1) == "\"") ||
+              (substr($0, 1, 1) == "'"'"'" && substr($0, length($0), 1) == "'"'"'")) {
+            $0 = substr($0, 2, length($0) - 2)
+          }
+          print
+          exit
+        }
+      ' "$skill_md")"
+      if [ "$fm_name" != "$skill" ]; then
+        err "plugins/$plugin/skills/$skill/SKILL.md frontmatter name is '$fm_name' (expected '$skill')"
+      fi
+    fi
+
+    link="$root/skills/$skill"
+    expected="../plugins/$plugin/skills/$skill"
+    if [ ! -L "$link" ]; then
+      err "plugins/$plugin/skills/$skill has no symlink at skills/$skill"
+    elif [ "$(readlink "$link")" != "$expected" ]; then
+      err "skills/$skill -> $(readlink "$link") (expected $expected)"
+    fi
+  done < <(find "$skills_dir" -mindepth 1 -maxdepth 1)
+done
+
+# 3. Validate local plugin entries in .claude-plugin/marketplace.json.
+marketplace="$root/.claude-plugin/marketplace.json"
+if [ ! -f "$marketplace" ]; then
+  err ".claude-plugin/marketplace.json is missing"
+else
+  while IFS=$'\t' read -r mp_name mp_source; do
+    if [ ! -d "$root/$mp_source" ]; then
+      err "marketplace plugin '$mp_name' source '$mp_source' does not exist"
+      continue
+    fi
+    mp_manifest="$root/$mp_source/.claude-plugin/plugin.json"
+    if [ ! -f "$mp_manifest" ]; then
+      err "marketplace plugin '$mp_name' at '$mp_source' is missing .claude-plugin/plugin.json"
+    else
+      target_name="$(jq -r '.name // empty' "$mp_manifest" 2>/dev/null || true)"
+      if [ "$target_name" != "$mp_name" ]; then
+        err "marketplace plugin '$mp_name' points to '$mp_source' whose plugin.json name is '$target_name'"
+      fi
+    fi
+  done < <(jq -r '.plugins[] | select(.source | type == "string") | "\(.name)\t\(.source)"' "$marketplace")
+fi
+
+[ "$errors" -eq 0 ]

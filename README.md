@@ -1,13 +1,17 @@
 # house-skills
 
-Shared Claude Code skills for the team, distributed as a
-[plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace).
+Shared agent skills for the team, distributed as a Claude Code
+[plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace)
+and as standalone skills via [`npx skills`](https://github.com/vercel-labs/skills)
+for Codex, Antigravity (`agy`), and other Agent Skills runtimes.
 
-| Plugin | Skill | What it does |
-|---|---|---|
-| `dev` | `/dev:babysit-pr [PR]` | Drives a PR to mergeable: fixes CI, merges in the base on conflicts, addresses trusted review feedback, replies and resolves threads, and waits for checks and Copilot in the background |
-| `recap` | `/recap:session [focus]` | Where this session stands and what to do next: done (with evidence checked against git and the PR), in progress, not verified, needs you, and ranked next steps. Loads on its own when you ask for a progress summary |
-| `ystack` | playbooks, verification skills, evidence gate | Agent-native dev workflow, maintained in [solcreek/ystack](https://github.com/solcreek/ystack) |
+| Plugin | Claude Code | Standalone (`codex`, `agy`) | What it does |
+|---|---|---|---|
+| `dev` | `/dev:babysit-pr [PR]` | `babysit-pr` | Drives a PR to mergeable: fixes CI, merges in the base on conflicts, addresses trusted review feedback, replies and resolves threads, and waits for checks and Copilot in the background |
+| `recap` | `/recap:session-recap [focus]` | `session-recap` | Where this session stands and what to do next: done (with evidence checked against git and the PR), in progress, not verified, needs you, and ranked next steps. Loads on its own when you ask for a progress summary |
+| `cli` | `/cli:cli-audit [tool]` | `cli-audit` | Audits a command-line tool against a rubric for people and AI agents |
+| `cli` | `/cli:cli-new [desc]` | `cli-new` | Scaffolds a new CLI in TypeScript, Rust, or Go that passes `cli-audit` on its first commit (expects `cli-audit` beside it) |
+| `ystack` | via marketplace | `npx skills add solcreek/ystack` | Agent-native dev workflow, maintained in [solcreek/ystack](https://github.com/solcreek/ystack) |
 
 ## Install
 
@@ -18,12 +22,13 @@ prompt: an SSH key in `ssh-agent`, or
 gh auth login && gh auth setup-git
 ```
 
-Then, in Claude Code:
+### Claude Code
 
 ```
 /plugin marketplace add solcreek/house-skills
 /plugin install dev@house-skills
 /plugin install recap@house-skills
+/plugin install cli@house-skills
 /plugin install ystack@house-skills
 ```
 
@@ -31,10 +36,34 @@ Turn on updates once: `/plugin` → **Marketplaces** → `house-skills` →
 **Enable auto-update**. Or update by hand with
 `/plugin marketplace update house-skills`.
 
+### Codex, Antigravity (`agy`), and other agents
+
+Requires Node.js >= 22.20:
+
+```bash
+DISABLE_TELEMETRY=1 npx skills add solcreek/house-skills -g -a codex -a antigravity
+```
+
+- `antigravity` installs globally to `~/.gemini/config/skills/` (shared across
+  Antigravity CLI, App, and standalone IDE). Use `-a antigravity-cli` instead
+  if you only want `~/.agents/skills/`.
+- `cli-new` references `../cli-audit/`, so keep `cli-audit` installed alongside
+  `cli-new` in the same `skills/` directory (without `--rename`).
+- `ystack` lives in its own repository; install it separately when needed:
+  ```bash
+  DISABLE_TELEMETRY=1 npx skills add solcreek/ystack -g -a codex -a antigravity
+  ```
+- Plugin hooks (such as the post-`gh pr create` suggestion in `dev`) only run in
+  Claude Code; in Codex or Antigravity, invoke `/babysit-pr <url>` (or
+  `$babysit-pr`) directly.
+- Update installed skills later with `npx skills check` / `npx skills update`.
+
 ## Configure babysit-pr
 
-`babysit-pr` acts only on feedback from people it trusts. Set the orgs whose
-owners and members it trusts in `~/.claude/settings.json` on each machine:
+`babysit-pr` acts only on feedback from people it trusts. Set `BABYSIT_ORGS`
+(and optionally `BABYSIT_BOTS` / `BABYSIT_COPILOT`) in `~/.claude/settings.json`
+for Claude Code, or in your shell profile (such as `~/.zshrc`) when using Codex
+or Antigravity:
 
 ```json
 {
@@ -42,6 +71,12 @@ owners and members it trusts in `~/.claude/settings.json` on each machine:
     "BABYSIT_ORGS": "solcreek,kaikhq,loopwise,ovid-sh,momiji-rs"
   }
 }
+```
+
+For Codex or Antigravity (`~/.zshrc`):
+
+```bash
+export BABYSIT_ORGS="solcreek,kaikhq,loopwise,ovid-sh,momiji-rs"
 ```
 
 - People the repo calls OWNER or MEMBER in those orgs, and your own account,

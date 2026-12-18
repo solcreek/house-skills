@@ -1,15 +1,22 @@
 # house-skills
 
-Claude Code skills shared across the team, published as a plugin marketplace.
+Skills shared across the team, distributed as a Claude Code plugin
+marketplace (`plugins/`) and as standalone skills (`skills/`) for Codex,
+Antigravity (`agy`), and `npx skills`.
 
 ## Layout
 
 - `.claude-plugin/marketplace.json` — the catalog; one entry per plugin.
 - `plugins/<plugin>/.claude-plugin/plugin.json` — its `name` must equal the
   directory name and the marketplace entry's `name`.
-- `plugins/<plugin>/skills/<skill>/SKILL.md` — skills are auto-discovered;
-  never list them in `plugin.json`. Supporting files sit beside it in
-  `references/` (read on demand) and `scripts/` (executed).
+- `plugins/<plugin>/skills/<skill>/SKILL.md` — real skill files live inside
+  their owning plugin and are auto-discovered; never list them in
+  `plugin.json`. Supporting files sit beside it in `references/` (read on
+  demand) and `scripts/` (executed).
+- `skills/<skill>` — symlink to `../plugins/<plugin>/skills/<skill>` for
+  `npx skills` and other Agent Skills runtimes. Never create real files
+  directly in `skills/`; `bin/ci` checks that every skill has a matching
+  symlink and every symlink points into `plugins/`.
 - `test/<skill>/run` — a skill's tests; `bin/ci` runs them all.
 - `plugins/<plugin>/hooks/hooks.json` — plugin hooks, scripts beside it;
   tested in `test/<plugin>-hooks/run`.
@@ -19,6 +26,12 @@ plugin, not the repo.
 
 ## Writing a skill
 
+- Name every skill so it stands on its own without a plugin prefix (e.g.,
+  `babysit-pr`, `cli-audit`, `session-recap` — never generic single words like
+  `new`, `audit`, `session`). Frontmatter `name` must match the directory name.
+- When a `SKILL.md` uses `${CLAUDE_SKILL_DIR}`, include the fallback
+  instruction near the top so runtimes that do not expand it (Codex,
+  Antigravity) substitute the directory holding that `SKILL.md`.
 - `description` says what the skill does and when to use it, key use case
   first: it is all Claude sees when deciding to load the skill, and the
   listing cuts `description` plus `when_to_use` at 1,536 characters. Leave

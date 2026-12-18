@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a new CLI from a template that already passes cli:audit's probe.
+# Create a new CLI from a template that already passes cli-audit's probe.
 #
 #   scaffold STACK DIR NAME
 #

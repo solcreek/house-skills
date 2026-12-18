@@ -34,6 +34,9 @@ joining calls, nothing piped into a script. Text a script reads on stdin
 comes from a file you wrote with the Write tool, redirected with `<`; a value from another command (a sha) is
 read in its own call first, then written into the next one.
 
+Where `${CLAUDE_SKILL_DIR}` is not expanded by your runtime, substitute the
+directory holding this `SKILL.md`.
+
 ## Repository commands: the repository's own tool for each job
 
 Setup reads `${CLAUDE_SKILL_DIR}/scripts/repo-commands <base> <number> <branch>`:

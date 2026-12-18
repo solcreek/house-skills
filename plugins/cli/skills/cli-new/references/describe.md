@@ -34,7 +34,7 @@ when you add commands; add fields, never rename them.
   `mutates`, `args`, `flags`, `examples`, `commands`. An absent value is
   `null` or `[]`, never a missing key. A tool may add keys (`stdin: true` on
   a command that reads a secret, its own `exits`); it never removes or
-  renames these. The templates add none, and `test/new` checks they have
+  renames these. The templates add none, and `test/cli-new` checks they have
   exactly these.
 - A command's `flags` include the ones it inherits (`--json`, `--help`): what
   its `--help` shows.
@@ -45,4 +45,4 @@ when you add commands; add fields, never rename them.
   null, always as a string.
 - `args` are the positionals in order; an optional one may have a
   `default`.
-- `test/new/run` checks this shape for every template.
+- `test/cli-new/run` checks this shape for every template.

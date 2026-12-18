@@ -1,8 +1,8 @@
 # CLI conventions
 
 The rubric says what a tool must do; this says how our tools do it, so an
-agent that has learned one of them can use any. `cli:new`'s templates follow
-it, and `cli:audit` reports a departure as **taste** unless a rubric rule
+agent that has learned one of them can use any. `cli-new`'s templates follow
+it, and `cli-audit` reports a departure as **taste** unless a rubric rule
 covers it. A tool may extend these conventions but should not contradict them.
 
 ## Exit codes

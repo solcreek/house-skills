@@ -1,16 +1,16 @@
 ---
-name: new
-description: "Build a new command-line tool from scratch in TypeScript, Rust or Go that is safe and predictable for people and AI agents from its first commit: help before any action, usage errors with their own exit code, --json on every reporting command, a describe command for runtime introspection, contract tests, and an agent skill for it. Designs the command surface first, scaffolds from a template that passes cli:audit, then verifies with its probe. Use when asked to create, start, scaffold or design a CLI, a bin/ script with subcommands, or a tool agents will call."
+name: cli-new
+description: "Build a new command-line tool from scratch in TypeScript, Rust or Go that is safe and predictable for people and AI agents from its first commit: help before any action, usage errors with their own exit code, --json on every reporting command, a describe command for runtime introspection, contract tests, and an agent skill for it. Designs the command surface first, scaffolds from a template that passes cli-audit, then verifies with its probe. Use when asked to create, start, scaffold or design a CLI, a bin/ script with subcommands, or a tool agents will call."
 argument-hint: "[what the tool does]"
 allowed-tools:
   - Bash(${CLAUDE_SKILL_DIR}/scripts/*)
-  - Bash(${CLAUDE_SKILL_DIR}/../audit/scripts/probe *)
+  - Bash(${CLAUDE_SKILL_DIR}/../cli-audit/scripts/probe *)
 ---
 
 # New CLI
 
-Build a tool that passes [the rubric](../audit/references/rubric.md) on its
-first commit and follows [the conventions](../audit/references/conventions.md)
+Build a tool that passes [the rubric](../cli-audit/references/rubric.md) on its
+first commit and follows [the conventions](../cli-audit/references/conventions.md)
 our tools share: exit codes, flag names, JSON shapes, paths, state. The
 templates already do both. Your job is to keep it so while you replace the
 example commands with the real ones.
@@ -18,6 +18,10 @@ example commands with the real ones.
 Run one script per Bash call with its path and arguments written out: no
 shell variables, `$(…)`, loops or `;`/`&&` chains. A worktree-isolated
 session refuses a command it cannot prove stays inside the worktree.
+
+Where `${CLAUDE_SKILL_DIR}` is not expanded by your runtime, substitute the
+directory holding this `SKILL.md`. Note that `cli-new` expects `cli-audit`
+installed beside it in the same `skills/` directory.
 
 ## 1. Pick the stack
 
@@ -128,14 +132,14 @@ and delete the rest (a tool with no state needs no `home` or `appendState`):
 Run `build` and `test` from step 3 in `dir`, then probe the top level and
 every command:
 
-    ${CLAUDE_SKILL_DIR}/../audit/scripts/probe -- BINARY
+    ${CLAUDE_SKILL_DIR}/../cli-audit/scripts/probe -- BINARY
     # add --skip unknown-command when COMMAND takes a free positional
-    ${CLAUDE_SKILL_DIR}/../audit/scripts/probe -- BINARY COMMAND
-    ${CLAUDE_SKILL_DIR}/../audit/scripts/run-json -- BINARY describe
+    ${CLAUDE_SKILL_DIR}/../cli-audit/scripts/probe -- BINARY COMMAND
+    ${CLAUDE_SKILL_DIR}/../cli-audit/scripts/run-json -- BINARY describe
     # HOME_DIR: an empty directory you made in its own call (mktemp -d)
-    ${CLAUDE_SKILL_DIR}/../audit/scripts/run-json --expect-exit 0 --cwd FIXTURE --env NAME_HOME=HOME_DIR -- BINARY COMMAND … --json
+    ${CLAUDE_SKILL_DIR}/../cli-audit/scripts/run-json --expect-exit 0 --cwd FIXTURE --env NAME_HOME=HOME_DIR -- BINARY COMMAND … --json
     # no --yes: refused, as JSON
-    ${CLAUDE_SKILL_DIR}/../audit/scripts/run-json --expect-exit 2 -- BINARY MUTATING … --json
+    ${CLAUDE_SKILL_DIR}/../cli-audit/scripts/run-json --expect-exit 2 -- BINARY MUTATING … --json
 
 Check the failures too: a missing input (`--expect-exit 1`), an unreadable
 part (`--expect-exit 3`), a held lock (`--expect-exit 4`). A command that

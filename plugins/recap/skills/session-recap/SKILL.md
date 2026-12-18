@@ -1,5 +1,5 @@
 ---
-name: session
+name: session-recap
 description: "Recap the current session: what it set out to do, what is done (with evidence checked against git and the PR right now), what is uncommitted or unpushed, what was claimed but never verified, what needs the user's decision, and a ranked list of next steps. Use when the user asks where things stand, for a progress summary, a status update, or what to do next (e.g. 「彙整一下目前的進度」「接下來可以推進什麼」), or before handing work off or clearing context."
 argument-hint: "[focus]"
 allowed-tools:
@@ -14,6 +14,9 @@ session or a compaction, memory of "done" is the least reliable thing in
 context.
 
 If the user gave a focus, `$ARGUMENTS`, recap only that thread of work.
+
+Where `${CLAUDE_SKILL_DIR}` is not expanded by your runtime, substitute the
+directory holding this `SKILL.md`.
 
 ## 1. Read the actual state
 

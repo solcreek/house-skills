@@ -15,6 +15,9 @@ for f in "$root"/plugins/*/skills/*/scripts/* "$root"/plugins/*/hooks/* "$root"/
   [ -x "$f" ] || { echo "not executable: ${f#$root/}"; exit 1; }
 done
 
+echo "==> Structure"
+"$root/bin/validate-structure"
+
 echo "==> Marketplace"
 if command -v claude >/dev/null; then
   claude plugin validate "$root"
