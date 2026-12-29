@@ -98,9 +98,11 @@ still trigger their own reviews.
 **Your repository's own commands.** A repository that has its own tool for a
 job the skill does declares it, and the skill runs that command instead of
 working one out from the docs. Each declaration is a fenced block named
-`babysit-pr-<capability>` holding one command line, in `REVIEW.md`,
-`AGENTS.md` or `CLAUDE.md` (for each capability, the first of those that
-declares it):
+`babysit-pr-<capability>` holding one command line, in
+`.github/babysit-pr.md`, `REVIEW.md`, `AGENTS.md` or `CLAUDE.md` (for each
+capability, the first of those that declares it). Only the skill reads
+`.github/babysit-pr.md`; the other three are loaded into every agent session
+or review, so declarations there are read by sessions that never run them:
 
 ````markdown
 ```babysit-pr-checks
