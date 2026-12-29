@@ -526,6 +526,15 @@ if [ "$rc" -eq 0 ] && jq -e '.checks.source == "REVIEW.md"' <<<"$out" >/dev/null
 else echo "FAIL from a subdirectory: exit $rc: $out"; fail=$((fail + 1)); fi
 declared "a missing origin/BASE is a failure to look" 1 - nope 7 feat
 declared "NUMBER must be a number" 2 - main 'x;y' feat
+mkdir -p "$caps/.github"
+caps_base .github/babysit-pr.md "$FENCE""babysit-pr-checks
+bin/own-checks {number}
+$FENCE"
+declared "the dedicated file is read before the three every session loads, which still supply the rest" 0 \
+  '.checks == {command: "bin/own-checks 7", source: ".github/babysit-pr.md"} and .["ci-failures"].source == "AGENTS.md"' main 7 feat
+declared "--worktree reads the dedicated file too" 0 '.checks.source == ".github/babysit-pr.md"' --worktree
+gitc rm -q .github/babysit-pr.md && gitc commit -qm "no dedicated file" && gitc update-ref refs/remotes/origin/main HEAD
+declared "without the dedicated file, the three are read as before" 0 '.checks.source == "REVIEW.md"' main 7 feat
 
 echo "== checkout-pr"
 cp_="$root/plugins/dev/skills/babysit-pr/scripts/checkout-pr"

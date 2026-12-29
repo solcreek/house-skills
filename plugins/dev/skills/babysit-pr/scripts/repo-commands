@@ -4,8 +4,10 @@
 #
 # The commands a repository declares for babysit-pr's capabilities, so the
 # skill runs the repository's own tools instead of inferring them from prose.
-# A repository declares a capability in REVIEW.md, AGENTS.md or CLAUDE.md (the
-# first of those that declares it) with a fenced block named after it:
+# A repository declares a capability in .github/babysit-pr.md, REVIEW.md,
+# AGENTS.md or CLAUDE.md (the first of those that declares it) with a fenced
+# block named after it. The first is read by nothing else, so declarations
+# there cost no agent or reviewer the context the other three are loaded into:
 #
 #   ```babysit-pr-checks
 #   bin/mk pr status {number} --wait --json
@@ -88,7 +90,7 @@ declarations() {
 
 result='{}'
 found=false
-for file in REVIEW.md AGENTS.md CLAUDE.md; do
+for file in .github/babysit-pr.md REVIEW.md AGENTS.md CLAUDE.md; do
   if [ "$base" = --worktree ]; then
     [ -f "$top/$file" ] || continue
     text=$(cat "$top/$file") || { echo "repo-commands: could not read $file in the checkout" >&2; exit 1; }
